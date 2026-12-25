@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HTTP Request",
+        "description": "Tilføj HTTP Request-handlingen (http_request.send)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Er allerede sat op."
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send HTTP-forespørgsel",
+      "description": "Sender en HTTP-forespørgsel og returnerer svaret.",
+      "fields": {
+        "url": {
+          "name": "URL",
+          "description": "Adressen der skal kaldes."
+        },
+        "method": {
+          "name": "Metode",
+          "description": "HTTP-metode."
+        },
+        "headers": {
+          "name": "Headers",
+          "description": "HTTP-headers, f.eks. Authorization."
+        },
+        "params": {
+          "name": "Query-parametre",
+          "description": "Tilføjes til URL'en som ?nøgle=værdi."
+        },
+        "body": {
+          "name": "Body",
+          "description": "Objekt/liste sendes som JSON; tekst sendes som den er."
+        },
+        "content_type": {
+          "name": "Content-Type",
+          "description": "Overskriver Content-Type-headeren."
+        },
+        "username": {
+          "name": "Brugernavn",
+          "description": "Til basic auth."
+        },
+        "password": {
+          "name": "Adgangskode",
+          "description": "Til basic auth."
+        },
+        "timeout": {
+          "name": "Timeout",
+          "description": "Maks. ventetid i sekunder."
+        },
+        "verify_ssl": {
+          "name": "Bekræft SSL",
+          "description": "Slå fra for selvsignerede certifikater."
+        },
+        "fail_on_error": {
+          "name": "Fejl ved HTTP-fejl",
+          "description": "Stop automationen hvis svaret ikke er 2xx/3xx."
+        }
+      }
+    }
+  }
+}
