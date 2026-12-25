@@ -1,0 +1,16 @@
+{
+  "domain": "http_request",
+  "name": "HTTP Request",
+  "codeowners": [
+    "@Lucasgamer3998"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Lucasgamer3998/ha-http-request",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Lucasgamer3998/ha-http-request/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
