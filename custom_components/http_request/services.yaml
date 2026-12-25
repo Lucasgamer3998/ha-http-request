@@ -1,0 +1,52 @@
+send:
+  fields:
+    url:
+      required: true
+      example: "http://192.168.1.50/api/relay"
+      selector:
+        text:
+          type: url
+    method:
+      default: GET
+      selector:
+        select:
+          options: [GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS]
+    headers:
+      example: '{"Authorization": "Bearer abc123"}'
+      selector:
+        object:
+    params:
+      example: '{"state": "on"}'
+      selector:
+        object:
+    body:
+      example: '{"brightness": 80}'
+      selector:
+        object:
+    content_type:
+      example: "application/x-www-form-urlencoded"
+      selector:
+        text:
+    username:
+      selector:
+        text:
+    password:
+      selector:
+        text:
+          type: password
+    timeout:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 300
+          unit_of_measurement: s
+          mode: box
+    verify_ssl:
+      default: true
+      selector:
+        boolean:
+    fail_on_error:
+      default: false
+      selector:
+        boolean:
