@@ -61,5 +61,16 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "last_status": {
+        "name": "Seneste HTTP-status",
+        "state": {
+          "timeout": "Timeout",
+          "connection_error": "Forbindelsesfejl"
+        }
+      }
+    }
   }
 }
