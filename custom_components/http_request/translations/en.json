@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HTTP Request",
+        "description": "Add the HTTP Request action (http_request.send)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send HTTP request",
+      "description": "Sends an HTTP request and returns the response.",
+      "fields": {
+        "url": {
+          "name": "URL",
+          "description": "The address to call."
+        },
+        "method": {
+          "name": "Method",
+          "description": "HTTP method."
+        },
+        "headers": {
+          "name": "Headers",
+          "description": "HTTP headers, e.g. Authorization."
+        },
+        "params": {
+          "name": "Query parameters",
+          "description": "Added to the URL as ?key=value."
+        },
+        "body": {
+          "name": "Body",
+          "description": "An object/list is sent as JSON; text is sent as-is."
+        },
+        "content_type": {
+          "name": "Content-Type",
+          "description": "Overrides the Content-Type header."
+        },
+        "username": {
+          "name": "Username",
+          "description": "For basic auth."
+        },
+        "password": {
+          "name": "Password",
+          "description": "For basic auth."
+        },
+        "timeout": {
+          "name": "Timeout",
+          "description": "Maximum wait in seconds."
+        },
+        "verify_ssl": {
+          "name": "Verify SSL",
+          "description": "Turn off for self-signed certificates."
+        },
+        "fail_on_error": {
+          "name": "Fail on HTTP error",
+          "description": "Stop the automation if the response is not 2xx/3xx."
+        }
+      }
+    }
+  }
+}
