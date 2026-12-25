@@ -61,5 +61,16 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "last_status": {
+        "name": "Last HTTP status",
+        "state": {
+          "timeout": "Timeout",
+          "connection_error": "Connection error"
+        }
+      }
+    }
   }
 }
