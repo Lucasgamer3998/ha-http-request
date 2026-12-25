@@ -11,11 +11,13 @@ import aiohttp
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
     ServiceResponse,
     SupportsResponse,
+    callback,
 )
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
@@ -27,6 +29,7 @@ from .const import DOMAIN, EVENT_RESPONSE, MAX_BODY_BYTES, METHODS, SERVICE_SEND
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+PLATFORMS = [Platform.SENSOR]
 
 
 def _str_dict(value: Any) -> dict[str, str]:
@@ -114,19 +117,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                     "json": parsed,
                 }
         except asyncio.TimeoutError as err:
-            raise HomeAssistantError(
-                f"{method} {url} timed out after {data['timeout']} s"
-            ) from err
+            msg = f"{method} {url} timed out after {data['timeout']} s"
+            _fire(hass, call, method, url, None, "timeout", msg)
+            raise HomeAssistantError(msg) from err
         except aiohttp.ClientError as err:
-            raise HomeAssistantError(f"{method} {url} failed: {err}") from err
+            msg = f"{method} {url} failed: {err}"
+            _fire(hass, call, method, url, None, "connection_error", msg)
+            raise HomeAssistantError(msg) from err
 
         _LOGGER.debug("%s %s -> %s", method, url, result["status"])
-        hass.bus.async_fire(
-            EVENT_RESPONSE,
-            {"method": method, "url": url, "status": result["status"],
-             "ok": result["ok"], "content": text[:2000]},
-            context=call.context,
-        )
+        _fire(hass, call, method, url, result, None, None)
         if data["fail_on_error"] and not result["ok"]:
             raise HomeAssistantError(
                 f"{method} {url} returned HTTP {result['status']}: {text[:200]}"
@@ -143,11 +143,62 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+def status_category(status: int | None) -> str:
+    """Group an HTTP status code: success, redirect, client_error, server_error."""
+    if status is None:
+        return "unknown"
+    if status < 300:
+        return "success"
+    if status < 400:
+        return "redirect"
+    if status < 500:
+        return "client_error"
+    return "server_error"
+
+
+@callback
+def _fire(
+    hass: HomeAssistant,
+    call: ServiceCall,
+    method: str,
+    url: str,
+    result: dict[str, Any] | None,
+    error_kind: str | None,
+    error: str | None,
+) -> None:
+    """Fire http_request_response for every request, also failed ones."""
+    if result is not None:
+        status = result["status"]
+        payload = {
+            "status": status,
+            "ok": result["ok"],
+            "reason": result["reason"],
+            "category": status_category(status),
+            "content": result["content"][:2000],
+            "error": None,
+        }
+    else:
+        payload = {
+            "status": None,
+            "ok": False,
+            "reason": None,
+            "category": error_kind,
+            "content": None,
+            "error": error,
+        }
+    hass.bus.async_fire(
+        EVENT_RESPONSE,
+        {"method": method, "url": url, **payload},
+        context=call.context,
+    )
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Nothing to set up per entry; the action lives in async_setup."""
+    """Set up the status sensor; the action itself lives in async_setup."""
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
