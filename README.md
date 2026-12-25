@@ -47,7 +47,60 @@ content: "raw text"
 json: {...}   # parsed JSON, or null
 ```
 
-An event `http_request_response` is also fired after every request (with method, url, status, ok, content).
+An event `http_request_response` is also fired after every request, failed ones included
+(with method, url, status, ok, reason, category, content, error).
+
+## See the status code (200, 404, ...)
+
+The integration adds the sensor **`sensor.http_request_last_status`**
+("Last HTTP status" / "Seneste HTTP-status"). It shows the status code of the latest request:
+
+| State | Meaning | Icon |
+|---|---|---|
+| `200`–`299` | Success | ✅ `mdi:check-circle` |
+| `300`–`399` | Redirect | ➡️ `mdi:arrow-right-circle` |
+| `400`–`499` | Client error (e.g. `404` not found, `401` unauthorized) | ⚠️ `mdi:alert-circle` |
+| `500`–`599` | Server error | `mdi:server-network-off` |
+| `timeout` | No answer within the timeout | `mdi:timer-alert` |
+| `connection_error` | Could not connect (wrong IP, device off, ...) | `mdi:lan-disconnect` |
+
+Attributes: `ok`, `category` (`success`, `redirect`, `client_error`, `server_error`, `timeout`,
+`connection_error`), `reason` (e.g. `Not Found`), `method`, `url`, `error`, `last_request`.
+
+Put it on a dashboard, or react to it:
+
+```yaml
+# Notify when a request fails
+triggers:
+  - trigger: state
+    entity_id: sensor.http_request_last_status
+conditions:
+  - condition: template
+    value_template: "{{ not state_attr('sensor.http_request_last_status', 'ok') }}"
+actions:
+  - action: notify.mobile_app_min_iphone
+    data:
+      message: >
+        HTTP-fejl {{ states('sensor.http_request_last_status') }}
+        ({{ state_attr('sensor.http_request_last_status', 'reason') or state_attr('sensor.http_request_last_status', 'error') }})
+        fra {{ state_attr('sensor.http_request_last_status', 'url') }}
+```
+
+Inside the same automation you can also check the code straight from the response:
+
+```yaml
+- action: http_request.send
+  data:
+    url: http://192.168.1.50/api
+  response_variable: svar
+- if:
+    - condition: template
+      value_template: "{{ svar.status == 404 }}"
+  then:
+    - action: notify.mobile_app_min_iphone
+      data:
+        message: "Ikke fundet (404)"
+```
 
 ## Examples
 
